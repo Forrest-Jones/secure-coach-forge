@@ -1,0 +1,17 @@
+{
+  "name": "secure-coach",
+  "version": "0.1.0",
+  "description": "Secure Coach for Jira: Rovo agent and issue panel that triage security bugs, map them to OWASP/CWE and link legal practice labs.",
+  "author": "Forrest Jones",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "dependencies": {
+    "@forge/api": "^5.0.0",
+    "@forge/bridge": "^4.0.0",
+    "@forge/react": "^11.0.0",
+    "@forge/resolver": "^1.6.0",
+    "react": "^18.2.0"
+  }
+}

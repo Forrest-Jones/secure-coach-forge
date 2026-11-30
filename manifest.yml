@@ -1,0 +1,81 @@
+modules:
+  rovo:agent:
+    - key: secure-coach-agent
+      name: Secure Coach
+      description: Triages security bugs in Jira, maps them to OWASP Top 10 and CWE, gives a fix checklist and recommends legal hands-on labs so the team learns the fix.
+      prompt: resource:agent-prompt;prompt.txt
+      conversationStarters:
+        - Triage this issue for security risk
+        - What OWASP category is this bug, and how do we fix it?
+        - Which hands-on lab should the assignee do before fixing this?
+        - Add a security fix checklist to this issue
+      actions:
+        - get-security-context
+        - recommend-labs
+        - add-security-checklist
+  action:
+    - key: get-security-context
+      name: Get security context for an issue
+      function: getSecurityContext
+      actionVerb: GET
+      description: Reads a Jira issue and returns its likely vulnerability class, OWASP Top 10 category, CWE, a severity hint and the evidence words found.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, such as SEC-12.
+    - key: recommend-labs
+      name: Recommend practice labs
+      function: recommendLabs
+      actionVerb: GET
+      description: Returns legal, free practice labs (PortSwigger Web Security Academy, OverTheWire, picoCTF) for a vulnerability class.
+      inputs:
+        vulnClass:
+          title: Vulnerability class
+          type: string
+          required: true
+          description: One of sqli, xss, auth, access-control, secrets, crypto, ssrf, deps, misconfig.
+    - key: add-security-checklist
+      name: Add security checklist comment
+      function: addSecurityChecklist
+      actionVerb: UPDATE
+      description: Posts a comment on the issue with the fix checklist and recommended labs for its vulnerability class.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key.
+  jira:issuePanel:
+    - key: secure-coach-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Secure Coach
+      icon: resource:icons;shield.svg
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getSecurityContext
+      handler: actions.getSecurityContext
+    - key: recommendLabs
+      handler: actions.recommendLabs
+    - key: addSecurityChecklist
+      handler: actions.addSecurityChecklist
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: prompts
+  - key: icons
+    path: static
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/REPLACE-AFTER-forge-register
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
